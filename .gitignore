@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+viewer.log
+npz_viewer_status_*.txt
