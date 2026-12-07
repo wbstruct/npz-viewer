@@ -14,7 +14,7 @@ A local viewer for NumPy `.npz` archives. Open any npz file, browse arrays, insp
 
 - Open any `.npz` file regardless of its name. List every array with name, shape, dtype, and a numeric flag.
 - The data table aligns all equal-length one-dimensional fields. Paging and row jump are available, and small files expand to all rows automatically.
-- Scatter-plot any two numeric columns, with up to 5000 evenly sampled points. Boolean columns, when present, are combined and used to color passing rows.
+- Scatter-plot any two numeric columns, whatever their names, units, or magnitudes. Up to 5000 points are sampled evenly across the row index, so a 5000-row file is drawn at roughly one point per row while a million-row file still renders quickly. Boolean columns, when present, are combined and used to color passing rows.
 - A grouping panel is available when the archive has equal-length one-dimensional columns. Pick any column and one of its values to filter the rows, with CSV export.
 - Switch between Chinese and English. The language preference is stored in the browser.
 - A synthetic sample dataset loads on startup, shown as the relative path `sample/sample_data.npz`. Relative paths are resolved against the viewer directory, so the page contains no machine-specific absolute paths.
@@ -48,6 +48,18 @@ Cards are numbered by visibility. Hidden cards take no number.
 3. Scatter of any two columns. Shown only when at least two equal-length numeric columns exist.
 4. Data table. All equal-length one-dimensional fields side by side, with paging.
 
+### Scatter of any two columns
+
+This replaces the throwaway plotting script. Every numeric column of equal length appears in both the X and Y dropdowns, so any pair can be drawn without touching code. Column names carry no meaning to the viewer, and neither do units or magnitudes. A pair whose axes differ by six orders of magnitude is plotted as readily as a matched pair, because the axes rescale to the data.
+
+![Scatter of columns A and F from the sample archive](docs/scatter-any-two-columns.png)
+
+The figure above is column A against column F from the bundled sample. A spans `[0, 1]` while F spans `-1.17e5` to `2.005e6`, so the two axes differ by six orders of magnitude, and the plot still shows the trend rather than collapsing into a line. Nothing was configured to make this work: the two columns were selected from the dropdowns and the button pressed.
+
+Points are sampled evenly across the row index rather than truncated to the first N rows, so the shape of the whole dataset survives at any length. A 5000-row file is drawn at roughly one point per row, and a million-row file still renders quickly at the same 5000-point budget.
+
+Rows whose coordinates contain `NaN` or infinity are dropped before plotting instead of breaking the response. When the archive also has boolean columns, their combination travels alongside the points, so passing and failing rows can be told apart by color. The scatter panel appears only when at least two equal-length numeric columns exist. Complex-valued columns are rejected with a message rather than silently discarding the imaginary part.
+
 ### Sample data
 
 `sample/sample_data.npz` is synthetic display data: 5000 rows and 10 columns (A to J) spanning 1e-3 to 1e6, including linear, quadratic, periodic, exponential, and discrete patterns. All values are randomly generated. Regenerate it by running `python make_sample.py` inside `sample`.
@@ -61,6 +73,7 @@ Cards are numbered by visibility. Hidden cards take no number.
 | `stop_viewer.bat` | Stops the service by port |
 | `sample/sample_data.npz` | Sample dataset, loaded by default |
 | `sample/make_sample.py` | Sample data generator |
+| `docs/scatter-any-two-columns.png` | Screenshot of the scatter panel |
 | `requirements.txt` | Runtime dependency |
 | `.gitignore` | Ignores caches and logs |
 | `README.md` | This document |
@@ -123,6 +136,18 @@ python "path/to/npz-viewer/npz_viewer.py" --port 8771
 3. 任意两列散点。仅当至少有两个等长数值列时显示。
 4. 数据表。所有等长一维字段并排，支持翻页。
 
+### 任意两列散点
+
+这一块替代的就是平时随手写的那个画图脚本。所有等长的数值列都会同时出现在 X 和 Y 的下拉框里，任意组合都能直接画，不用改代码。列名对查看器没有含义，单位和量级也不影响。两轴相差六个数量级也能照常画，坐标会按数据自动缩放。
+
+![示例数据中 A 与 F 两列的散点](docs/scatter-any-two-columns.png)
+
+上图是示例数据里 A 列对 F 列。A 的范围是 `[0, 1]`，F 从 `-1.17e5` 跨到 `2.005e6`，两轴相差六个数量级，画出来趋势依然清楚，没有塌成一条线。这张图没有任何额外配置：在下拉框里选中两列，点一下按钮，就是这样。
+
+取点是按行号等距采样，而不是只截前 N 行，所以数据整体的形状在任何长度下都能保留。5000 行的文件基本一行一点，百万行的文件同样在 5000 点的预算内快速出图。
+
+坐标含 `NaN` 或无穷大的行会先剔掉再画，不会让响应解析失败。文件里若有布尔列，它们的组合会随点一起传过去，通过和未通过的行可以用颜色区分。散点区只在至少有两个等长数值列时出现。复数列会直接给出提示，不会悄悄丢掉虚部。
+
 ### 示例数据
 
 `sample/sample_data.npz` 是随机生成的展示数据，5000 行、10 列（A 到 J），量级从 1e-3 到 1e6，包含线性、二次、周期、指数和离散形态。全部为随机生成。在 `sample` 目录内执行 `python make_sample.py` 可重新生成。
@@ -136,6 +161,7 @@ python "path/to/npz-viewer/npz_viewer.py" --port 8771
 | `stop_viewer.bat` | 按端口停止服务 |
 | `sample/sample_data.npz` | 示例数据集，默认打开 |
 | `sample/make_sample.py` | 示例数据生成脚本 |
+| `docs/scatter-any-two-columns.png` | 散点面板的截图 |
 | `requirements.txt` | 运行依赖 |
 | `.gitignore` | 忽略缓存与日志 |
 | `README.md` | 本说明 |
